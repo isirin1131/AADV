@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AADV — AGENT DRIVEN ADVENTURE · UI PROTO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@300;400;500;700&family=Noto+Sans+SC:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="1">
+
+<!-- 背景网格 -->
+<div id="grid-dots"></div>
+
+<!-- 取景器四角 -->
+<div class="frame">
+  <i class="f-tl"></i><i class="f-tr"></i><i class="f-bl"></i><i class="f-br"></i>
+</div>
+
+<!-- 自定义光标 -->
+<div id="cursor"><div class="cursor-in"><i></i></div></div>
+
+<!-- 侧轨 -->
+<div class="rail rail-l">AGENT DRIVEN ADVENTURE — 代理驱动文字冒险</div>
+<div class="rail rail-r" id="rail-r">STATE AUTHORITY — 状态权威归引擎</div>
+
+<!-- 开机序列 -->
+<div id="boot">
+  <div id="boot-inner">
+    <div id="boot-num">000</div>
+    <div id="boot-label">SYSTEM BOOT / 系统初始化</div>
+    <div id="boot-bar"><div id="boot-bar-fill"></div></div>
+    <div id="boot-log">ENGINE 引擎 · OK<br>GM.AGENT · OK<br>NPC.AGENT ×2 · OK<br>RNG 真随机源 · OK</div>
+  </div>
+</div>
+
+<!-- 导航 -->
+<nav>
+  <div class="logo"><b>A</b><span>AADV · 文字冒险终端</span></div>
+  <div class="nav-links">
+    <a href="#" data-view="terminal" class="on">终端 TERMINAL</a>
+    <a href="#" data-view="canon">正典 CANON</a>
+    <a href="#" data-view="graph">图谱 GRAPH</a>
+  </div>
+  <div class="status"><span class="dot"></span>SESSION 001 · ONLINE</div>
+</nav>
+<div id="topbar"></div>
+
+<main>
+
+<!-- ============ 视图:游戏终端 ============ -->
+<section id="view-terminal" class="view on">
+  <div class="game-layout">
+
+    <!-- 左:舞台 -->
+    <div class="stage">
+      <header class="scene-head">
+        <span class="scene-idx">/// SCENE 01</span>
+        <h1 class="scene-title">暴雨码头 <em>DOCKS — SITUATION</em></h1>
+        <div class="scene-meta mono">
+          <span>LOC 码头区</span><span>TIME 23:41</span><span>WEATHER 暴雨</span><span>ALERT <b id="alert-val">35</b></span>
+        </div>
+      </header>
+
+      <div class="narrative-wrap">
+        <div class="narrative-label mono">GM.NARRATIVE — 叙述流 <span class="rec">● LIVE</span></div>
+        <div class="narrative" id="narrative"></div>
+      </div>
+
+      <div class="options-head mono">
+        <span>MENU.CHANNEL — 菜单通道 · 安全</span>
+        <span class="dim">选项即合法动作 · 引擎预审</span>
+      </div>
+      <div class="options" id="options"></div>
+
+      <div class="free-act">
+        <div class="free-head mono">
+          <span>PROPOSAL.CHANNEL — 提案通道</span>
+          <span class="acc">强制检定 · DICE REQUIRED</span>
+        </div>
+        <div class="free-row">
+          <input id="free-input" type="text" placeholder="描述任意行动…… 代价:必须掷骰" autocomplete="off">
+          <button id="free-btn">掷骰执行<br><span>COMMIT → d20</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右:agent 同屏 -->
+    <aside class="agents">
+      <div class="agents-label mono">AGENTS.ONLINE — 同屏代理</div>
+
+      <div class="gm-card card">
+        <div class="card-top mono"><span class="card-id">GM</span><span class="card-role">GAME MASTER · 主持人</span><span class="card-state" id="gm-state">待命 IDLE</span></div>
+        <div class="gm-pipe mono" id="gm-pipe">
+          <div class="pipe-line dim">> 等待玩家输入 …</div>
+        </div>
+        <div class="gm-foot mono"><span>NEW_FACTS 写回 <b id="facts-count">0</b></span><span>上下文包 3 条</span></div>
+      </div>
+
+      <div class="npc-card card" data-npc="cat">
+        <div class="card-top mono"><span class="card-id">NPC·01</span><span class="card-role">老猫 — 线人 INFORMANT</span><span class="card-state ok" id="cat-state">在场 PRESENT</span></div>
+        <div class="npc-view mono">
+          <span class="chip">视野: 码头区</span><span class="chip">视野: 主角身份</span><span class="chip off">不可见: 守卫位置</span>
+        </div>
+        <div class="npc-meter">
+          <div class="meter-label mono"><span>好感度 AFFINITY</span><b id="aff-val">62</b></div>
+          <div class="meter"><div class="meter-fill" id="aff-fill" style="width:62%"></div></div>
+        </div>
+        <div class="npc-line" id="cat-line">"雨太大,巡逻换岗有四分钟空档。要进仓库,就现在。"</div>
+      </div>
+
+      <div class="npc-card card dim-card" data-npc="guard">
+        <div class="card-top mono"><span class="card-id">NPC·02</span><span class="card-role">巡逻守卫 · GUARD</span><span class="card-state dim" id="guard-state">幕后 OFFSCREEN</span></div>
+        <div class="npc-view mono">
+          <span class="chip">视野: 仓库外墙</span><span class="chip off">不可见: 玩家</span><span class="chip off">不可见: 老猫</span>
+        </div>
+        <div class="npc-meter">
+          <div class="meter-label mono"><span>警戒 SUSPICION</span><b id="sus-val">35</b></div>
+          <div class="meter"><div class="meter-fill warn" id="sus-fill" style="width:35%"></div></div>
+        </div>
+        <div class="npc-line dim" id="guard-line">(后台推理中 — 未被搭话,不激活 LLM)</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 底部遥测 -->
+  <footer class="telemetry mono">
+    <span>TURN <b id="t-turn">007</b></span>
+    <span>ENGINE 引擎 <b>权威</b></span>
+    <span>CANON 硬 <b id="t-hard">12</b> / 软 <b id="t-soft">5</b></span>
+    <span>RNG <b id="t-rng">—</b></span>
+    <span>LAT <b id="t-lat">842ms</b></span>
+    <span>SEED <b>0x9F3A</b></span>
+  </footer>
+</section>
+
+<!-- ============ 视图:正典库 ============ -->
+<section id="view-canon" class="view">
+  <div class="canon-layout">
+    <header class="view-head">
+      <span class="scene-idx">/// LOREBOOK</span>
+      <h1 class="scene-title">正典库 <em>CANON LEDGER — 一致性回路</em></h1>
+      <p class="view-sub">生成即写回:GM 即兴产出的事实在此固化,供后续所有生成检索。未观测的内容不存在。</p>
+    </header>
+    <div class="canon-cols">
+      <div class="canon-col">
+        <div class="canon-col-head mono"><span>HARD CANON — 硬正典</span><span class="dim">作者写定 · 不可改</span></div>
+        <div class="canon-list" id="hard-list">
+          <div class="fact hard"><div class="fact-tag mono">LOC</div><div class="fact-body">码头区 — 台风季封港,夜间仅有巡逻队活动</div><div class="fact-stamp mono">AUTHOR</div></div>
+          <div class="fact hard"><div class="fact-tag mono">NPC</div><div class="fact-body">老猫 — 线人,欠主角一条命,左腿有旧伤</div><div class="fact-stamp mono">AUTHOR</div></div>
+          <div class="fact hard"><div class="fact-tag mono">RULE</div><div class="fact-body">暴雨夜能见度 &lt; 20m,潜行检定 +2 环境加值</div><div class="fact-stamp mono">AUTHOR</div></div>
+        </div>
+      </div>
+      <div class="canon-col">
+        <div class="canon-col-head mono"><span class="acc">SOFT CANON — 软正典</span><span class="dim">即兴生成 · 观测时固化</span></div>
+        <div class="canon-list" id="soft-list">
+          <div class="fact soft"><div class="fact-tag mono">LOC</div><div class="fact-body">断剑酒馆 — 老板是独眼退伍兵</div><div class="fact-stamp mono acc">固化 T+12:33</div></div>
+          <div class="fact soft"><div class="fact-tag mono">EVENT</div><div class="fact-body">守卫换岗间隙约 4 分钟</div><div class="fact-stamp mono acc">固化 T+41:07</div></div>
+        </div>
+      </div>
+      <div class="canon-col">
+        <div class="canon-col-head mono"><span class="dim">UNOBSERVED — 未观测</span><span class="dim">量子食人魔 · 不生成</span></div>
+        <div class="canon-list">
+          <div class="fact void"><div class="fact-tag mono">???</div><div class="fact-body">北仓库内部</div><div class="fact-stamp mono">未生成</div></div>
+          <div class="fact void"><div class="fact-tag mono">???</div><div class="fact-body">酒馆二楼</div><div class="fact-stamp mono">未生成</div></div>
+          <div class="fact void"><div class="fact-tag mono">???</div><div class="fact-body">守卫队长的名字</div><div class="fact-stamp mono">未生成</div></div>
+        </div>
+        <div class="writeback mono" id="writeback">
+          <div class="wb-head">NEW_FACTS.WRITEBACK — 写回日志</div>
+          <div id="wb-log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 视图:剧情图谱 ============ -->
+<section id="view-graph" class="view">
+  <div class="graph-layout">
+    <header class="view-head">
+      <span class="scene-idx">/// PLOT.GRAPH</span>
+      <h1 class="scene-title">剧情图 <em>PLOT GRAPH — 骨架作者写 · 血肉实时生成</em></h1>
+      <p class="view-sub">实线节点为作者写定的主线;橙色虚线节点为脱轨事件产出的生成节点 —— 每局游戏允许一两次。</p>
+    </header>
+    <div class="graph-stage" id="graph-stage">
+      <svg id="plot-svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10" fill="none" stroke="rgba(28,29,30,.42)" stroke-width="1.5"/>
+          </marker>
+          <marker id="arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10" fill="none" stroke="#ff4d0f" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <!-- 主线边 -->
+        <path class="edge" d="M120,230 L300,230" marker-end="url(#arr)"/>
+        <path class="edge" d="M420,230 L600,160" marker-end="url(#arr)"/>
+        <path class="edge" d="M420,230 L600,300" marker-end="url(#arr)"/>
+        <path class="edge" d="M720,160 L860,230" marker-end="url(#arr)"/>
+        <path class="edge" d="M720,300 L860,230" marker-end="url(#arr)"/>
+        <!-- 脱轨边(默认隐藏) -->
+        <path class="edge acc hidden" id="derail-edge" d="M300,230 L300,90 L480,90" marker-end="url(#arr-acc)"/>
+        <!-- 主线节点 -->
+        <g class="node done" transform="translate(60,200)"><rect width="60" height="60"/><text x="30" y="26" class="mono">N0</text><text x="30" y="44" class="cn">抵达</text></g>
+        <g class="node current" transform="translate(300,200)"><rect width="120" height="60" x="-30"/><text x="30" y="26" class="mono">N1</text><text x="30" y="44" class="cn">接头·老猫</text></g>
+        <g class="node" transform="translate(600,130)"><rect width="120" height="60"/><text x="60" y="26" class="mono">N2a</text><text x="60" y="44" class="cn">潜入仓库</text></g>
+        <g class="node" transform="translate(600,270)"><rect width="120" height="60"/><text x="60" y="26" class="mono">N2b</text><text x="60" y="44" class="cn">撤离码头</text></g>
+        <g class="node" transform="translate(860,200)"><rect width="120" height="60"/><text x="60" y="26" class="mono">N3</text><text x="60" y="44" class="cn">???</text></g>
+        <!-- 脱轨节点(默认隐藏) -->
+        <g class="node derail hidden" id="derail-node" transform="translate(480,60)">
+          <rect width="160" height="60"/><text x="80" y="26" class="mono">DX-1 · 大成功</text><text x="80" y="44" class="cn" id="derail-text">生成节点</text>
+        </g>
+      </svg>
+      <div class="graph-legend mono">
+        <span><i class="lg lg-done"></i>已历 VISITED</span>
+        <span><i class="lg lg-cur"></i>当前 CURRENT</span>
+        <span><i class="lg lg-todo"></i>未至 AUTHORED</span>
+        <span><i class="lg lg-dx"></i>脱轨 DERAILED</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ 骰子检定弹层 ============ -->
+<div id="dice-overlay" class="hidden">
+  <div class="dice-panel">
+    <div class="dice-head mono"><span>CHECK.PROTOCOL — 检定协议</span><span>RNG 真随机 · 引擎裁决</span></div>
+
+    <!-- 阶段一:风险预告 -->
+    <div class="dice-phase" id="phase-preview">
+      <div class="dc-read mono">
+        <div class="dc-row"><span>行动 ACTION</span><b id="dc-action">—</b></div>
+        <div class="dc-row"><span>检定 SKILL</span><b id="dc-skill">—</b></div>
+        <div class="dc-row"><span>难度 DC</span><b id="dc-val" class="acc-text">—</b></div>
+        <div class="dc-row risk"><span>风险预告 RISK</span><b id="dc-risk">—</b></div>
+      </div>
+      <div class="dice-hint">骰子是门票:失败不会回到原点 —— 失败必须前进。</div>
+      <div class="dice-btns">
+        <button class="btn ghost" id="dice-cancel">撤回 ABORT</button>
+        <button class="btn solid" id="dice-roll">确认下注 ROLL d20</button>
+      </div>
+    </div>
+
+    <!-- 阶段二:掷骰 -->
+    <div class="dice-phase hidden" id="phase-roll">
+      <div class="die-stage">
+        <svg id="die-svg" viewBox="0 0 200 200">
+          <polygon class="die-face" points="100,14 178,66 148,164 52,164 22,66"/>
+          <polygon class="die-line" points="100,14 100,80 178,66"/>
+          <polygon class="die-line" points="100,80 148,164 178,66"/>
+          <polygon class="die-line" points="100,80 52,164 22,66"/>
+          <polygon class="die-line" points="100,14 22,66 100,80"/>
+          <polygon class="die-line" points="52,164 100,80 148,164"/>
+          <text id="die-num" x="100" y="118" text-anchor="middle">20</text>
+        </svg>
+      </div>
+      <div class="formula mono" id="formula">d20 +3 说服 <span class="dim">vs</span> DC 15</div>
+    </div>
+
+    <!-- 阶段三:结果 -->
+    <div class="dice-phase hidden" id="phase-result">
+      <div class="result-read mono" id="result-read">d20(17) + 3 = <b>20</b> vs DC 15</div>
+      <div class="stamp" id="stamp">检定成功<br><span>CHECK PASS</span></div>
+      <div class="consequence" id="consequence"></div>
+      <div class="dice-btns">
+        <button class="btn solid" id="dice-close">接受后果 ACCEPT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 脱轨警报横幅 -->
+<div id="derail-banner" class="hidden mono">/// DERAILMENT — 大成功 · GM 剧情图改写权限已解锁 · 软正典提升为硬正典</div>
+
+<script src="app.js"></script>
+</body>
+</html>
